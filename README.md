@@ -38,3 +38,26 @@ Source lives under `src/` per the PRD: App Router routes in `src/app`, UI in `sr
 ## Health check
 
 `GET /api/health` returns JSON liveness for monitors.
+## Local setup
+
+1. Copy the environment template:
+
+```bash
+cp .env.example .env.local
+```
+
+2. Fill in `.env.local`:
+
+- `GITHUB_TOKEN` — a GitHub Personal Access Token (no scopes needed for public data). Raises the API rate limit from 60/hr to 5,000/hr.
+- `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` — optional locally; omit to use the in-memory cache fallback.
+- `SENTRY_DSN` — optional, only needed for error tracking.
+- `NEXT_PUBLIC_APP_URL` — defaults to `http://localhost:3000`, fine for local development.
+
+3. Install dependencies and run the dev server:
+
+```bash
+npm install
+npm run dev
+```
+
+`.env.local` is gitignored and should never be committed. Only `.env.example` is tracked in Git.
