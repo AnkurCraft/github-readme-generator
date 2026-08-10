@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 export function SiteHeader() {
   return (
@@ -20,17 +21,25 @@ export function SiteHeader() {
           >
             R
           </span>
+
           <span>README Generator</span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-4 text-sm">
-          <Link
-            href="/generator"
-            className="text-muted-foreground transition-colors hover:text-foreground"
+        <div className="flex items-center gap-4">
+          <nav
+            aria-label="Primary"
+            className="flex items-center gap-4 text-sm"
           >
-            Generator
-          </Link>
-        </nav>
+            <Link
+              href="/generator"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Generator
+            </Link>
+          </nav>
+
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
