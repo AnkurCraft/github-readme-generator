@@ -1,12 +1,15 @@
 /**
  * Types for GitHub REST/GraphQL API data as consumed by this app.
+ *
  * These are intentionally narrower than GitHub's full API shapes —
  * only fields the generator actually uses are modeled (per FR-U2, §5.2).
  */
 
 // ─── User ───────────────────────────────────────────────────────
 
-/** Public user profile fields (GET /users/{username}), per §5.2 data hydration. */
+/**
+ * Public user profile fields (GET /users/{username}), per §5.2 data hydration.
+ */
 export interface GitHubUserPublic {
   login: string;
   id: number;
@@ -26,7 +29,10 @@ export interface GitHubUserPublic {
 
 // ─── Repositories ───────────────────────────────────────────────
 
-/** A single public repository, trimmed to fields needed for section pickers (FR-R1, FR-R3). */
+/**
+ * A single public repository, trimmed to fields needed for section
+ * pickers (FR-R1, FR-R3).
+ */
 export interface RepoSummary {
   id: number;
   name: string;
@@ -41,7 +47,9 @@ export interface RepoSummary {
   isPinned?: boolean;
 }
 
-/** Aggregated language breakdown for stats sections (FR-R2). */
+/**
+ * Aggregated language breakdown for stats sections (FR-R2).
+ */
 export interface LanguageStat {
   language: string;
   value: number;
@@ -50,15 +58,34 @@ export interface LanguageStat {
 
 // ─── Profile repo detection ─────────────────────────────────────
 
-/** Result of checking for {username}/{username} and its README (FR-PR1). */
+/**
+ * Result of checking for {username}/{username} and its README (FR-PR1).
+ */
 export interface ProfileRepoStatus {
   exists: boolean;
   hasReadme: boolean;
 }
 
+// ─── Profile bundle ─────────────────────────────────────────────
+
+/**
+ * Complete GitHub profile data assembled by the profile bundle
+ * aggregator (Task 3.9).
+ */
+export interface ProfileBundle {
+  user: GitHubUserPublic;
+  repos: RepoSummary[];
+  languages: LanguageStat[];
+  profileRepo: ProfileRepoStatus;
+  pinnedRepos: RepoSummary[];
+}
+
 // ─── Rate limit ──────────────────────────────────────────────────
 
-/** GET /rate_limit shape, used for server-side monitoring only (NFR-SEC1: never logged with token). */
+/**
+ * GET /rate_limit shape, used for server-side monitoring only
+ * (NFR-SEC1: never logged with token).
+ */
 export interface GitHubRateLimit {
   limit: number;
   remaining: number;
@@ -114,7 +141,9 @@ export interface GitHubUnknownError extends GitHubErrorBase {
   code: "UNKNOWN";
 }
 
-/** Discriminated union over `code`, mapped from HTTP status in Task 3.1. */
+/**
+ * Discriminated union over `code`, mapped from HTTP status in Task 3.1.
+ */
 export type GitHubApiError =
   | GitHubUserNotFoundError
   | GitHubRepoNotFoundError
