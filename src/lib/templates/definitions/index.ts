@@ -4,7 +4,11 @@ import { developerStatsTemplate } from "./developer-stats";
 import { minimalTemplate } from "./minimal";
 import { modernTemplate } from "./modern";
 import { ossMaintainerTemplate } from "./oss-maintainer";
-import type { TemplateDefinition } from "./types";
+
+import type {
+  TemplateDefinition,
+  TemplateSectionDefinition,
+} from "./types";
 
 export const TEMPLATE_DEFINITIONS: readonly TemplateDefinition[] = [
   minimalTemplate,
@@ -35,4 +39,4 @@ export {
 export type {
   TemplateDefinition,
   TemplateSectionDefinition,
-} from "./types";
+};
