@@ -38,9 +38,9 @@ import {
 
 import {
   SortableContext,
-  verticalListSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 
 import { CSS } from "@dnd-kit/utilities";
@@ -96,7 +96,7 @@ function SortableSectionItem({
     id: section.id,
   });
 
-  const style = {
+  const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
   };
@@ -110,7 +110,7 @@ function SortableSectionItem({
         selected
           ? "border-primary bg-primary/5"
           : "border-transparent hover:border-border hover:bg-muted/40",
-        isDragging ? "z-50 opacity-80 shadow-lg" : "",
+        isDragging ? "relative z-50 opacity-80 shadow-lg" : "",
       ].join(" ")}
     >
       {/* Drag handle */}
@@ -255,15 +255,10 @@ function ErrorState({
           : message;
 
   return (
-    <div
-      role="alert"
-      className="mt-8 max-w-xl rounded-lg border p-5"
-    >
+    <div role="alert" className="mt-8 max-w-xl rounded-lg border p-5">
       <h2 className="font-semibold">{title}</h2>
 
-      <p className="mt-2 text-sm text-muted-foreground">
-        {description}
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{description}</p>
 
       <button
         type="button"
@@ -321,8 +316,8 @@ function ProfileRepoStatusBanner({
         </p>
 
         <p className="mt-1 text-amber-700 dark:text-amber-400">
-          You can add the README generated here to your profile repository
-          to make it appear on your GitHub profile.
+          You can add the README generated here to your profile repository to
+          make it appear on your GitHub profile.
         </p>
 
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
@@ -381,22 +376,12 @@ export default function GeneratorContent() {
   const markdown = useGeneratorStore((state) => state.markdown);
   const templateId = useGeneratorStore((state) => state.templateId);
 
-  const setUsername = useGeneratorStore(
-    (state) => state.setUsername,
-  );
-
+  const setUsername = useGeneratorStore((state) => state.setUsername);
   const setProfileBundle = useGeneratorStore(
     (state) => state.setProfileBundle,
   );
-
-  const applyTemplate = useGeneratorStore(
-    (state) => state.applyTemplate,
-  );
-
-  const toggleSection = useGeneratorStore(
-    (state) => state.toggleSection,
-  );
-
+  const applyTemplate = useGeneratorStore((state) => state.applyTemplate);
+  const toggleSection = useGeneratorStore((state) => state.toggleSection);
   const reorderSections = useGeneratorStore(
     (state) => state.reorderSections,
   );
@@ -410,15 +395,9 @@ export default function GeneratorContent() {
     message: string;
   } | null>(null);
 
-  const [selectedSectionId, setSelectedSectionId] =
-    useState("header");
-
-  const [activeTab, setActiveTab] =
-    useState<WorkspaceTab>("sections");
-
-  const [outputTab, setOutputTab] =
-    useState<OutputTab>("preview");
-
+  const [selectedSectionId, setSelectedSectionId] = useState("header");
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("sections");
+  const [outputTab, setOutputTab] = useState<OutputTab>("preview");
   const [copied, setCopied] = useState(false);
 
   /* ------------------------------------------------------------------------ */
@@ -426,22 +405,17 @@ export default function GeneratorContent() {
   /* ------------------------------------------------------------------------ */
 
   const sensors = useSensors(
-    /* Desktop mouse / trackpad */
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 5,
+        distance: 8,
       },
     }),
-
-    /* Mobile / tablet touch */
     useSensor(TouchSensor, {
       activationConstraint: {
         delay: 250,
         tolerance: 5,
       },
     }),
-
-    /* Keyboard accessibility */
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -451,8 +425,7 @@ export default function GeneratorContent() {
   /* Prevent repeated deep-link template application                          */
   /* ------------------------------------------------------------------------ */
 
-  const appliedDeepLinkTemplateRef =
-    useRef<string | null>(null);
+  const appliedDeepLinkTemplateRef = useRef<string | null>(null);
 
   /* ------------------------------------------------------------------------ */
   /* Fetch GitHub profile                                                     */
@@ -476,16 +449,13 @@ export default function GeneratorContent() {
           `/api/profile/${encodeURIComponent(trimmedUsername)}`,
         );
 
-        const body =
-          (await response.json()) as ProfileResponse;
+        const body = (await response.json()) as ProfileResponse;
 
         if (!response.ok) {
           if (response.status === 404) {
             setError({
               type: "NOT_FOUND",
-              message:
-                body.message ??
-                "GitHub user not found.",
+              message: body.message ?? "GitHub user not found.",
             });
           } else if (response.status === 429) {
             setError({
@@ -498,8 +468,7 @@ export default function GeneratorContent() {
             setError({
               type: "UNKNOWN",
               message:
-                body.message ??
-                "Unable to load the GitHub profile.",
+                body.message ?? "Unable to load the GitHub profile.",
             });
           }
 
@@ -524,8 +493,7 @@ export default function GeneratorContent() {
 
         setError({
           type: "NETWORK",
-          message:
-            "Unable to connect to the profile service.",
+          message: "Unable to connect to the profile service.",
         });
       } finally {
         setLoading(false);
@@ -539,11 +507,8 @@ export default function GeneratorContent() {
   /* ------------------------------------------------------------------------ */
 
   useEffect(() => {
-    const queryUsername =
-      searchParams.get("username");
-
-    const queryTemplate =
-      searchParams.get("template");
+    const queryUsername = searchParams.get("username");
+    const queryTemplate = searchParams.get("template");
 
     if (!queryUsername?.trim()) {
       router.replace("/");
@@ -555,15 +520,9 @@ export default function GeneratorContent() {
     void fetchProfile(queryUsername);
 
     if (queryTemplate?.trim()) {
-      appliedDeepLinkTemplateRef.current =
-        `pending:${queryTemplate.trim()}`;
+      appliedDeepLinkTemplateRef.current = `pending:${queryTemplate.trim()}`;
     }
-  }, [
-    searchParams,
-    router,
-    fetchProfile,
-    setUsername,
-  ]);
+  }, [searchParams, router, fetchProfile, setUsername]);
 
   /* ------------------------------------------------------------------------ */
   /* Apply template from URL                                                  */
@@ -574,29 +533,22 @@ export default function GeneratorContent() {
       return;
     }
 
-    const queryTemplate =
-      searchParams.get("template")?.trim();
+    const queryTemplate = searchParams.get("template")?.trim();
 
     if (!queryTemplate) {
       return;
     }
 
-    const marker =
-      `applied:${queryTemplate}`;
+    const marker = `applied:${queryTemplate}`;
 
-    if (
-      appliedDeepLinkTemplateRef.current ===
-      marker
-    ) {
+    if (appliedDeepLinkTemplateRef.current === marker) {
       return;
     }
 
-    const definition =
-      getTemplateDefinition(queryTemplate);
+    const definition = getTemplateDefinition(queryTemplate);
 
     if (!definition) {
-      appliedDeepLinkTemplateRef.current =
-        marker;
+      appliedDeepLinkTemplateRef.current = marker;
       return;
     }
 
@@ -604,32 +556,21 @@ export default function GeneratorContent() {
       applyTemplate(queryTemplate);
     }
 
-    appliedDeepLinkTemplateRef.current =
-      marker;
-  }, [
-    profileBundle,
-    searchParams,
-    templateId,
-    applyTemplate,
-  ]);
+    appliedDeepLinkTemplateRef.current = marker;
+  }, [profileBundle, searchParams, templateId, applyTemplate]);
 
   /* ------------------------------------------------------------------------ */
   /* Ordered sections                                                         */
   /* ------------------------------------------------------------------------ */
 
   const orderedSections = useMemo(
-    () =>
-      [...sections].sort(
-        (a, b) => a.order - b.order,
-      ),
+    () => [...sections].sort((a, b) => a.order - b.order),
     [sections],
   );
 
   const selectedSection =
-    orderedSections.find(
-      (section) =>
-        section.id === selectedSectionId,
-    ) ?? orderedSections[0];
+    orderedSections.find((section) => section.id === selectedSectionId) ??
+    orderedSections[0];
 
   /* ------------------------------------------------------------------------ */
   /* Move section                                                             */
@@ -639,20 +580,15 @@ export default function GeneratorContent() {
     sectionId: string,
     direction: "up" | "down",
   ) => {
-    const index =
-      orderedSections.findIndex(
-        (section) =>
-          section.id === sectionId,
-      );
+    const index = orderedSections.findIndex(
+      (section) => section.id === sectionId,
+    );
 
     if (index === -1) {
       return;
     }
 
-    const targetIndex =
-      direction === "up"
-        ? index - 1
-        : index + 1;
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
 
     if (
       targetIndex < 0 ||
@@ -661,66 +597,48 @@ export default function GeneratorContent() {
       return;
     }
 
-    const targetSection =
-      orderedSections[targetIndex];
+    const targetSection = orderedSections[targetIndex];
 
     if (!targetSection) {
       return;
     }
 
-    reorderSections(
-      sectionId,
-      targetSection.id,
-    );
+    reorderSections(sectionId, targetSection.id);
   };
 
   /* ------------------------------------------------------------------------ */
   /* Drag and drop                                                            */
   /* ------------------------------------------------------------------------ */
 
-  const handleDragEnd = (
-    event: DragEndEvent,
-  ) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
-    if (!over) {
+    if (!over || active.id === over.id) {
       return;
     }
 
-    if (active.id === over.id) {
+    const activeId = String(active.id);
+    const overId = String(over.id);
+
+    const oldIndex = orderedSections.findIndex(
+      (section) => section.id === activeId,
+    );
+
+    const newIndex = orderedSections.findIndex(
+      (section) => section.id === overId,
+    );
+
+    if (oldIndex === -1 || newIndex === -1) {
       return;
     }
 
-    const oldIndex =
-      orderedSections.findIndex(
-        (section) =>
-          section.id === String(active.id),
-      );
-
-    const newIndex =
-      orderedSections.findIndex(
-        (section) =>
-          section.id === String(over.id),
-      );
-
-    if (
-      oldIndex === -1 ||
-      newIndex === -1
-    ) {
-      return;
-    }
-
-    const targetSection =
-      orderedSections[newIndex];
+    const targetSection = orderedSections[newIndex];
 
     if (!targetSection) {
       return;
     }
 
-    reorderSections(
-      String(active.id),
-      targetSection.id,
-    );
+    reorderSections(activeId, targetSection.id);
   };
 
   /* ------------------------------------------------------------------------ */
@@ -733,9 +651,7 @@ export default function GeneratorContent() {
     }
 
     try {
-      await navigator.clipboard.writeText(
-        markdown,
-      );
+      await navigator.clipboard.writeText(markdown);
 
       setCopied(true);
 
@@ -756,36 +672,25 @@ export default function GeneratorContent() {
       return;
     }
 
-    const blob = new Blob(
-      [markdown],
-      {
-        type: "text/markdown;charset=utf-8",
-      },
-    );
+    const blob = new Blob([markdown], {
+      type: "text/markdown;charset=utf-8",
+    });
 
-    const url =
-      URL.createObjectURL(blob);
-
-    const anchor =
-      document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
 
     anchor.href = url;
-
-    anchor.download = `${
-      username || "github-profile"
-    }-README.md`;
+    anchor.download = `${username || "github-profile"}-README.md`;
 
     document.body.appendChild(anchor);
-
     anchor.click();
-
     anchor.remove();
 
     URL.revokeObjectURL(url);
   };
 
   /* ------------------------------------------------------------------------ */
-  /* Loading                                                                   */
+  /* Loading                                                                  */
   /* ------------------------------------------------------------------------ */
 
   if (loading) {
@@ -801,7 +706,7 @@ export default function GeneratorContent() {
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Error                                                                     */
+  /* Error                                                                    */
   /* ------------------------------------------------------------------------ */
 
   if (error) {
@@ -814,33 +719,29 @@ export default function GeneratorContent() {
         <ErrorState
           type={error.type}
           message={error.message}
-          onRetry={() =>
-            void fetchProfile(username)
-          }
+          onRetry={() => void fetchProfile(username)}
         />
       </main>
     );
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Empty state                                                               */
+  /* Empty state                                                              */
   /* ------------------------------------------------------------------------ */
 
   if (!profileBundle) {
     return null;
   }
 
-  const profileUser =
-    profileBundle.user;
+  const profileUser = profileBundle.user;
 
   /* ------------------------------------------------------------------------ */
-  /* UI                                                                        */
+  /* UI                                                                       */
   /* ------------------------------------------------------------------------ */
 
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
-
         {/* Header */}
         <header className="mb-6 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -866,8 +767,7 @@ export default function GeneratorContent() {
 
               <div>
                 <p className="text-sm font-medium">
-                  {profileUser.name ??
-                    profileUser.login}
+                  {profileUser.name ?? profileUser.login}
                 </p>
 
                 <p className="text-xs text-muted-foreground">
@@ -881,9 +781,7 @@ export default function GeneratorContent() {
         {/* Profile repository status */}
         {profileBundle.profileRepo && (
           <ProfileRepoStatusBanner
-            profileRepo={
-              profileBundle.profileRepo
-            }
+            profileRepo={profileBundle.profileRepo}
             login={profileUser.login}
           />
         )}
@@ -895,14 +793,10 @@ export default function GeneratorContent() {
         <div className="mb-4 flex rounded-lg border bg-card p-1 lg:hidden">
           <button
             type="button"
-            onClick={() =>
-              setActiveTab("sections")
-            }
+            onClick={() => setActiveTab("sections")}
             className={[
               "flex-1 rounded-md px-3 py-2 text-sm font-medium transition",
-              activeTab === "sections"
-                ? "bg-muted"
-                : "hover:bg-muted/50",
+              activeTab === "sections" ? "bg-muted" : "hover:bg-muted/50",
             ].join(" ")}
           >
             Sections
@@ -910,14 +804,10 @@ export default function GeneratorContent() {
 
           <button
             type="button"
-            onClick={() =>
-              setActiveTab("edit")
-            }
+            onClick={() => setActiveTab("edit")}
             className={[
               "flex-1 rounded-md px-3 py-2 text-sm font-medium transition",
-              activeTab === "edit"
-                ? "bg-muted"
-                : "hover:bg-muted/50",
+              activeTab === "edit" ? "bg-muted" : "hover:bg-muted/50",
             ].join(" ")}
           >
             Edit
@@ -925,14 +815,10 @@ export default function GeneratorContent() {
 
           <button
             type="button"
-            onClick={() =>
-              setActiveTab("preview")
-            }
+            onClick={() => setActiveTab("preview")}
             className={[
               "flex-1 rounded-md px-3 py-2 text-sm font-medium transition",
-              activeTab === "preview"
-                ? "bg-muted"
-                : "hover:bg-muted/50",
+              activeTab === "preview" ? "bg-muted" : "hover:bg-muted/50",
             ].join(" ")}
           >
             Preview
@@ -941,24 +827,18 @@ export default function GeneratorContent() {
 
         {/* Main workspace */}
         <div className="grid gap-4 lg:grid-cols-[240px_minmax(280px,1fr)_minmax(360px,1.2fr)]">
-
           {/* Sections sidebar */}
           <aside
             className={[
               "rounded-xl border bg-card p-4 lg:sticky lg:top-4 lg:h-fit",
-              activeTab === "sections"
-                ? "block"
-                : "hidden lg:block",
+              activeTab === "sections" ? "block" : "hidden lg:block",
             ].join(" ")}
           >
             <div className="mb-4">
-              <h2 className="text-sm font-semibold">
-                Sections
-              </h2>
+              <h2 className="text-sm font-semibold">Sections</h2>
 
               <p className="mt-1 text-xs text-muted-foreground">
-                Drag the ⋮⋮ handle to change the
-                section order.
+                Drag the ⋮⋮ handle to change the section order.
               </p>
             </div>
 
@@ -968,50 +848,31 @@ export default function GeneratorContent() {
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={orderedSections.map(
-                  (section) => section.id,
-                )}
-                strategy={
-                  verticalListSortingStrategy
-                }
+                items={orderedSections.map((section) => section.id)}
+                strategy={verticalListSortingStrategy}
               >
                 <div className="space-y-2">
-                  {orderedSections.map(
-                    (section, index) => {
-                      const selected =
-                        selectedSection?.id ===
-                        section.id;
+                  {orderedSections.map((section, index) => {
+                    const selected = selectedSection?.id === section.id;
 
-                      return (
-                        <SortableSectionItem
-                          key={section.id}
-                          section={section}
-                          index={index}
-                          total={
-                            orderedSections.length
-                          }
-                          selected={selected}
-                          onSelect={() => {
-                            setSelectedSectionId(
-                              section.id,
-                            );
-                            setActiveTab("edit");
-                          }}
-                          onMove={(direction) =>
-                            moveSection(
-                              section.id,
-                              direction,
-                            )
-                          }
-                          onToggle={() =>
-                            toggleSection(
-                              section.id,
-                            )
-                          }
-                        />
-                      );
-                    },
-                  )}
+                    return (
+                      <SortableSectionItem
+                        key={section.id}
+                        section={section}
+                        index={index}
+                        total={orderedSections.length}
+                        selected={selected}
+                        onSelect={() => {
+                          setSelectedSectionId(section.id);
+                          setActiveTab("edit");
+                        }}
+                        onMove={(direction) =>
+                          moveSection(section.id, direction)
+                        }
+                        onToggle={() => toggleSection(section.id)}
+                      />
+                    );
+                  })}
                 </div>
               </SortableContext>
             </DndContext>
@@ -1021,9 +882,7 @@ export default function GeneratorContent() {
           <section
             className={[
               "min-h-[560px] rounded-xl border bg-card p-5",
-              activeTab === "edit"
-                ? "block"
-                : "hidden lg:block",
+              activeTab === "edit" ? "block" : "hidden lg:block",
             ].join(" ")}
           >
             {selectedSection ? (
@@ -1042,23 +901,15 @@ export default function GeneratorContent() {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        toggleSection(
-                          selectedSection.id,
-                        )
-                      }
+                      onClick={() => toggleSection(selectedSection.id)}
                       className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted"
                     >
-                      {selectedSection.enabled
-                        ? "Disable"
-                        : "Enable"}
+                      {selectedSection.enabled ? "Disable" : "Enable"}
                     </button>
                   </div>
                 </div>
 
-                <SectionEditorRouter
-                  section={selectedSection}
-                />
+                <SectionEditorRouter section={selectedSection} />
               </>
             ) : (
               <div className="flex h-full min-h-[500px] items-center justify-center text-sm text-muted-foreground">
@@ -1071,33 +922,23 @@ export default function GeneratorContent() {
           <section
             className={[
               "min-h-[560px] rounded-xl border bg-card",
-              activeTab === "preview"
-                ? "block"
-                : "hidden lg:block",
+              activeTab === "preview" ? "block" : "hidden lg:block",
             ].join(" ")}
           >
             <div className="flex items-center justify-between border-b px-4 py-3">
               <div>
-                <h2 className="text-sm font-semibold">
-                  Output
-                </h2>
+                <h2 className="text-sm font-semibold">Output</h2>
 
-                <p className="text-xs text-muted-foreground">
-                  Live README
-                </p>
+                <p className="text-xs text-muted-foreground">Live README</p>
               </div>
 
               <div className="flex rounded-md border p-1">
                 <button
                   type="button"
-                  onClick={() =>
-                    setOutputTab("preview")
-                  }
+                  onClick={() => setOutputTab("preview")}
                   className={[
                     "rounded px-3 py-1 text-xs font-medium",
-                    outputTab === "preview"
-                      ? "bg-muted"
-                      : "",
+                    outputTab === "preview" ? "bg-muted" : "",
                   ].join(" ")}
                 >
                   Preview
@@ -1105,14 +946,10 @@ export default function GeneratorContent() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setOutputTab("source")
-                  }
+                  onClick={() => setOutputTab("source")}
                   className={[
                     "rounded px-3 py-1 text-xs font-medium",
-                    outputTab === "source"
-                      ? "bg-muted"
-                      : "",
+                    outputTab === "source" ? "bg-muted" : "",
                   ].join(" ")}
                 >
                   Source
@@ -1123,27 +960,20 @@ export default function GeneratorContent() {
             <div className="p-5">
               {outputTab === "source" ? (
                 <pre className="max-h-[650px] overflow-auto whitespace-pre-wrap rounded-lg bg-muted/50 p-4 font-mono text-xs leading-6">
-                  {markdown ||
-                    "Markdown will appear here..."}
+                  {markdown || "Markdown will appear here..."}
                 </pre>
               ) : (
                 <article className="max-h-[650px] overflow-auto rounded-lg border bg-background p-6">
                   {markdown ? (
                     <div className="github-readme-preview">
                       <ReactMarkdown
-                        remarkPlugins={[
-                          remarkGfm,
-                        ]}
-                        rehypePlugins={[
-                          rehypeRaw,
-                        ]}
+                        remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeRaw]}
                         components={{
                           img: (props) => (
                             <img
                               {...props}
-                              alt={
-                                props.alt ?? ""
-                              }
+                              alt={props.alt ?? ""}
                               className="my-3 max-w-full rounded-md"
                               loading="lazy"
                             />
@@ -1200,9 +1030,7 @@ export default function GeneratorContent() {
                             />
                           ),
 
-                          blockquote: (
-                            props,
-                          ) => (
+                          blockquote: (props) => (
                             <blockquote
                               {...props}
                               className="my-4 border-l-4 pl-4 italic text-muted-foreground"
@@ -1261,13 +1089,10 @@ export default function GeneratorContent() {
                     </div>
                   ) : (
                     <div className="py-16 text-center">
-                      <p className="font-medium">
-                        Your README preview
-                      </p>
+                      <p className="font-medium">Your README preview</p>
 
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Enable and edit sections
-                        to generate your README.
+                        Enable and edit sections to generate your README.
                       </p>
                     </div>
                   )}
@@ -1280,22 +1105,17 @@ export default function GeneratorContent() {
         {/* Bottom actions */}
         <div className="sticky bottom-4 z-20 mt-4 flex flex-col gap-3 rounded-xl border bg-background/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
           <div className="text-xs text-muted-foreground">
-            Changes are automatically reflected in
-            your Markdown.
+            Changes are automatically reflected in your Markdown.
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="button"
-              onClick={() =>
-                void handleCopy()
-              }
+              onClick={() => void handleCopy()}
               disabled={!markdown}
               className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {copied
-                ? "Copied!"
-                : "Copy Markdown"}
+              {copied ? "Copied!" : "Copy Markdown"}
             </button>
 
             <button

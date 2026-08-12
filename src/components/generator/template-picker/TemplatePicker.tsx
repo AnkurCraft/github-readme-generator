@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useGeneratorStore } from "@/stores/generator-store";
 import {
   TEMPLATE_REGISTRY,
@@ -60,11 +61,13 @@ export default function TemplatePicker() {
                   className="relative aspect-[16/10] overflow-hidden border-b bg-muted"
                   aria-label={`${template.name} preview`}
                 >
-                  <img
-                    src={template.previewThumbnailPath}
-                    alt={`${template.name} template preview`}
-                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                  />
+                  <Image
+  src={template.previewThumbnailPath}
+  alt={`${template.name} template preview`}
+  fill
+  sizes="(max-width: 768px) 100vw, 400px"
+  className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+/>
 
                   {isSelected && (
                     <span className="absolute right-2 top-2 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground shadow-sm">
